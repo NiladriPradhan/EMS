@@ -20,28 +20,23 @@ import {
 } from "@mui/material";
 import { Eye, EyeOff, Briefcase, Shield, Users, User } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { DEMO_CREDENTIALS } from "../../constants/demoCredentials";
 
 interface LoginFormInputs {
   email: string;
   password: string;
 }
 
-// Demo credentials with icons
-const demoUsers = [
-  {
-    label: "Admin",
-    email: "admin@gmail.com",
-    password: "Admin@123",
-    icon: Shield,
-  },
-  { label: "HR", email: "hr@example.com", password: "Hr@123", icon: Users },
-  {
-    label: "Employee",
-    email: "employee@example.com",
-    password: "Employee@123",
-    icon: User,
-  },
-];
+// Demo credential buttons
+const demoUsers = DEMO_CREDENTIALS.map((credential) => ({
+  ...credential,
+  icon:
+    credential.role === "Admin"
+      ? Shield
+      : credential.role === "HR"
+      ? Users
+      : User,
+}));
 
 const Login = () => {
   const theme = useTheme();
@@ -413,7 +408,7 @@ const Login = () => {
                     const IconComponent = user.icon;
                     return (
                       <Button
-                        key={user.label}
+                        key={user.role}
                         variant="outlined"
                         size="small"
                         onClick={() =>
@@ -437,7 +432,7 @@ const Login = () => {
                           },
                         }}
                       >
-                        {user.label}
+                        {user.role}
                       </Button>
                     );
                   })}
