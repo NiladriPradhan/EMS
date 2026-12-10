@@ -11,10 +11,11 @@ export interface LoginResponse {
   data: {
     token: string;
     user: {
-      user_id: number;
+      user_id: string;
       username: string;
       email: string;
-      role_id: number;
+      role_id: string | number | { _id: string; role_name: string };
+      role_name?: string;
       status: string;
     };
   };
@@ -36,12 +37,12 @@ export interface DirectResetPasswordRequest {
   confirm_password: string;
 }
 
-
 export interface User {
-  user_id: number;
+  user_id: string;
   username: string;
   email: string;
-  role_id: number;
+  role_id: string | number | { _id: string; role_name: string };
+  role_name?: string;
   status: string;
   permissions?: string[]; // optional now
 }

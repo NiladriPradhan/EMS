@@ -6,10 +6,28 @@ import PasswordReset from '../models/PasswordReset.js';
 import { sendResponse } from '../helpers/response.js';
 import { generateToken, expirationTime } from '../helpers/auth.js';
 
-// Helper to get permissions
-const getPermissions = async (roleId) => {
-  const role = await Role.findById(roleId);
-  return role ? role.permissions : [];
+const serializeUser = (user) => {
+  const userObj = user.toObject ? user.toObject() : { ...user };
+  delete userObj.password;
+
+  const populatedRole = userObj.role_id && typeof userObj.role_id === 'object'
+    ? userObj.role_id
+    : null;
+
+  userObj.user_id = userObj._id?.toString() || userObj.user_id;
+  userObj.role_id = populatedRole?._id?.toString() || userObj.role_id?.toString?.() || userObj.role_id;
+  userObj.role_name = populatedRole?.role_name || '';
+
+  return userObj;
+};
+
+const getPermissions = async (role) => {
+  if (role && typeof role === 'object' && Array.isArray(role.permissions)) {
+    return role.permissions;
+  }
+  const roleId = role && typeof role === 'object' ? role._id : role;
+  const roleDoc = await Role.findById(roleId);
+  return roleDoc ? roleDoc.permissions : [];
 };
 
 const AuthController = {
@@ -35,11 +53,8 @@ const AuthController = {
 
     await UserToken.create({ user_id: user._id, token, expires_at: expiresAt });
 
-    const userObj = user.toObject();
-    delete userObj.password;
-
-    const permissions = await getPermissions(user.role_id);
-    userObj.permissions = permissions;
+    const userObj = serializeUser(user);
+    userObj.permissions = await getPermissions(user.role_id);
 
     return sendResponse(res, true, 'Login successful', { token, user: userObj });
   },
@@ -47,10 +62,8 @@ const AuthController = {
   me: async (req, res) => {
     const user = await User.findById(req.user.user_id).populate('role_id');
     if (!user) return sendResponse(res, false, 'User not found', null, 404);
-    const permissions = await getPermissions(user.role_id);
-    const userObj = user.toObject();
-    delete userObj.password;
-    userObj.permissions = permissions;
+    const userObj = serializeUser(user);
+    userObj.permissions = await getPermissions(user.role_id);
     return sendResponse(res, true, 'Profile fetched successfully', userObj);
   },
 

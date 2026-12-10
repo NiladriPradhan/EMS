@@ -6,10 +6,18 @@ import { useAuth } from "../../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { axiosInstance } from "../../api/axios";
 
-const ROLE_LABELS: Record<number, string> = {
+const ROLE_LABELS: Record<string | number, string> = {
   1: "Admin",
   2: "HR",
   3: "Employee",
+};
+
+const getRoleName = (profileUser: any) => {
+  if (profileUser?.role_name) return profileUser.role_name;
+  if (profileUser?.role_id && typeof profileUser.role_id === "object") {
+    return profileUser.role_id.role_name ?? "—";
+  }
+  return ROLE_LABELS[profileUser?.role_id] ?? "—";
 };
 
 const Profile = () => {
@@ -45,7 +53,7 @@ const Profile = () => {
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>{displayUser?.username}</Typography>
                   <Typography variant="body2" color="textSecondary">{displayUser?.email}</Typography>
                   <Chip
-                    label={ROLE_LABELS[displayUser?.role_id] ?? `Role ${displayUser?.role_id}`}
+                    label={getRoleName(displayUser)}
                     size="small"
                     color="primary"
                     sx={{ mt: 0.5 }}
@@ -57,7 +65,7 @@ const Profile = () => {
                 ["User ID", displayUser?.user_id],
                 ["Username", displayUser?.username],
                 ["Email", displayUser?.email],
-                ["Role", ROLE_LABELS[displayUser?.role_id] ?? displayUser?.role_id],
+                ["Role", getRoleName(displayUser)],
                 ["Status", displayUser?.status ?? "active"],
               ].map(([label, value]) => (
                 <Box key={String(label)} sx={{ display: "flex", gap: 2, py: 0.75 }}>
